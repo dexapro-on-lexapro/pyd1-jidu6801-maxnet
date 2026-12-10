@@ -1,0 +1,2 @@
+#!/bin/sh
+uci -q set uhttpd.main.redirect_https=1 && uci -q commit uhttpd

@@ -1,0 +1,18 @@
+#!/bin/sh
+. /usr/lib/maxnet/pyd1-session.sh
+require_auth
+
+case "${0##*/}" in
+    status|network|wifi|device_info|logs) endpoint="${0##*/}" ;;
+    *) exit 1 ;;
+esac
+if [ "${REQUEST_METHOD:-}" != GET ]; then
+    reply '405 Method Not Allowed' '{"status":"error","message":"Use LuCI to change settings in this preview"}'
+    exit 0
+fi
+# Discard client actions, CGI path arguments and bodies. Each selected handler
+# then uses its ordinary GET default (the Wi-Fi handler calls it "get").
+QUERY_STRING=
+CONTENT_LENGTH=
+export QUERY_STRING CONTENT_LENGTH
+exec /bin/sh "/usr/lib/maxnet/$endpoint" </dev/null

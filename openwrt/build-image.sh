@@ -7,6 +7,11 @@ mkdir /builder
 tar --zstd -xf /imagebuilder.tar.zst -C /builder --strip-components=1
 cd /builder
 
+for package in /extra-packages/*.apk; do
+    [ -f "$package" ] || continue
+    cp "$package" packages/
+done
+
 packages="$(paste -sd' ' /opt/pyd1/packages.txt)"
 make image PROFILE="$profile" PACKAGES="$packages" FILES=/opt/pyd1/files BIN_DIR=/builder/output
 

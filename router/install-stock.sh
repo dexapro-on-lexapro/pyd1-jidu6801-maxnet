@@ -244,5 +244,5 @@ if present "$wifi"; then mv "$wifi" "$stock/mt7915e.stock"; fi
 sync
 touch "$stock/autofire-enable"
 sync
-printf '%s\n' 'Installed OpenWrt 25.12.6. Rebooting to try it once. LuCI is at 192.168.1.1.'
+printf '%s\n' 'Installed OpenWrt 25.12.6. Rebooting to try it once. MaxNet is at https://192.168.1.1/.'
 ubus call system reboot

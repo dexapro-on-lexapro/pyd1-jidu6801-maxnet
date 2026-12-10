@@ -7,19 +7,20 @@ installer includes the PYD1 tools and the matching OpenWrt images. It needs
 1. Download the installer archive and its SHA-256 file. Verify the archive
    on your computer, then copy it to `/tmp` on the router using the root access
    you already have. Keep the router on a private wired LAN during setup.
-   [Installer and checksum](https://github.com/dexapro-on-lexapro/pyd1-jidu6801/releases/tag/pyd1-openwrt-25.12.6-preview.2)
+   [Installer and checksum](https://github.com/dexapro-on-lexapro/pyd1-jidu6801-maxnet/releases/tag/pyd1-maxnet-25.12.6-preview.1)
 2. From the router's stock root shell, extract the archive and run the installer.
 
    ```sh
    cd /tmp
-   tar -xzf pyd1-jidu6801-openwrt-25.12.6-stock-preview.2.tar.gz
+   tar -xzf pyd1-jidu6801-maxnet-openwrt-25.12.6-preview.1.tar.gz
    sh pyd1-install/install-stock.sh
    ```
 
    Add `--check` to the last command to check the board and bundle
    before installation.
-3. After it reboots, open [OpenWrt LuCI](http://192.168.1.1/cgi-bin/luci/)
-   and set a root password. The first boot verifies the NAND root, LAN
+3. After it reboots, set a root password in LuCI at `https://192.168.1.1/cgi-bin/luci/`
+   and then sign in to MaxNet at `https://192.168.1.1/`. MaxNet displays status and
+   configuration. Make changes through LuCI during this preview. The first boot verifies the NAND root, LAN
    services, Wi-Fi drivers and watchdog before making later boots automatic.
    If the trial does not confirm, the next reboot stays on stock. Stock
    LAN recovery uses `192.168.31.1`.
@@ -60,15 +61,4 @@ needs no image bundle and makes no changes.
 sh /tmp/install-stock.sh --check-abi
 ```
 
-## Build the installer archive
-
-On the build host, prepare the NAND bundle using the
-[persistent-root recipe](DEPLOYMENT.md#nand-backed-openwrt-root), and build
-the PYD1 userspace tools with `make all`. Package those files with the
-hardware-verified R3.0.1 handoff module and distribute the archive alongside
-the SHA-256 printed by the packer.
-
-```sh
-bash openwrt/package-stock.sh "$persistent_bundle" "$stock_module" \
-    dist/pyd1-jidu6801-openwrt-25.12.6-stock-preview.2.tar.gz
-```
+See the [build instructions](../README.md#build) for the MaxNet variant.

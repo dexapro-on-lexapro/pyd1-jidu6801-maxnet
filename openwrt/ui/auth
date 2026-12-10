@@ -1,0 +1,69 @@
+#!/bin/sh
+. /usr/lib/maxnet/pyd1-session.sh
+require_https
+
+password_is_set() {
+    case "$(awk -F: '$1=="root" {print $2; exit}' /etc/shadow)" in
+        ''|'!'*|'*'*) return 1 ;;
+        *) return 0 ;;
+    esac
+}
+
+case "${REQUEST_METHOD:-}:${QUERY_STRING%%&*}" in
+    GET:action=check_root_pass)
+        if password_is_set; then
+            reply '200 OK' '{"status":"ok","has_password":true}'
+        else
+            reply '200 OK' '{"status":"ok","has_password":false}'
+        fi
+        ;;
+    GET:action=challenge)
+        # The browser uses its HTTPS login fallback when no RSA challenge is provided.
+        reply '200 OK' '{"status":"unavailable"}'
+        ;;
+    GET:action=verify)
+        require_auth
+        reply '200 OK' '{"status":"ok","authenticated":true}'
+        ;;
+    GET:action=logout)
+        if valid_session; then
+            ubus -t 3 call session destroy "{\"ubus_rpc_session\":\"$token\"}" >/dev/null 2>&1
+        fi
+        reply '200 OK' '{"status":"ok"}'
+        ;;
+    POST:)
+        case "${CONTENT_TYPE:-}" in
+            application/json|application/json\;*) ;;
+            *) reply '415 Unsupported Media Type' '{"status":"error","message":"Expected JSON"}'; exit 0 ;;
+        esac
+        case "${CONTENT_LENGTH:-}" in
+            ''|*[!0-9]*) exit 0 ;;
+        esac
+        if [ "$CONTENT_LENGTH" -gt 2048 ] || [ "$CONTENT_LENGTH" -eq 0 ]; then
+            reply '400 Bad Request' '{"status":"error","message":"Invalid login request length"}'
+            exit 0
+        fi
+        if ! password_is_set; then
+            reply '403 Forbidden' '{"status":"error","message":"Set a root password in LuCI before signing in"}'
+            exit 0
+        fi
+        request="$(head -c "$CONTENT_LENGTH" | jq -ce '
+            select(.action == "login" and .user == "root" and
+                (.pass | type == "string" and length > 0))
+            | {username:"root",password:.pass,timeout:900}
+        ' 2>/dev/null)" || {
+            reply '400 Bad Request' '{"status":"error","message":"Expected a root login"}'
+            exit 0
+        }
+        result="$(ubus -t 5 call session login "$request" 2>/dev/null |
+            jq -ce 'select(.ubus_rpc_session | strings | test("^[0-9a-f]{32}$"))
+                | {status:"ok",user:"root",token:.ubus_rpc_session}')"
+        if [ -n "$result" ]; then
+            reply '200 OK' "$result"
+        else
+            sleep 1
+            reply '401 Unauthorized' '{"status":"error","message":"Invalid root password"}'
+        fi
+        ;;
+    *) reply '405 Method Not Allowed' '{"status":"error","message":"Use LuCI to manage credentials and settings"}' ;;
+esac

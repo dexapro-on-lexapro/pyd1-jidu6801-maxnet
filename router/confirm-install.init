@@ -15,6 +15,7 @@ boot() {
     while [ "$remaining" -gt 0 ]; do
         if [ "$(ubus call network.interface.lan status 2>/dev/null | jsonfilter -e '@.up')" = true ] &&
             pidof dropbear >/dev/null && pidof uhttpd >/dev/null &&
+            grep -Fq 'name="pyd1-ui"' /www/index.html &&
             [ "$(cat /sys/class/watchdog/watchdog0/state 2>/dev/null)" = active ] &&
             [ -d /sys/class/ieee80211/phy0 ] && [ -d /sys/class/ieee80211/phy1 ]; then
             mv "$payload/.install-attempted" "$payload/.install-confirmed" || return 1

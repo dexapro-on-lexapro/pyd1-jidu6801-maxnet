@@ -1,0 +1,6 @@
+#!/bin/sh
+. /usr/lib/maxnet/pyd1-session.sh
+require_https
+result="$(jq -cn --arg hostname "$(cat /proc/sys/kernel/hostname)" \
+    '{status:"ok",hostname:$hostname,brand:"MAXNET",firmware:"2.2.68",soc:"MediaTek MT7986A"}')"
+reply '200 OK' "$result"

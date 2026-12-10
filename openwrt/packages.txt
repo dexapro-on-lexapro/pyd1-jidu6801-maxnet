@@ -1,4 +1,6 @@
-luci
+luci-ssl
+jq
+iwinfo
 kmod-mt7916-firmware
 kmod-usb-net-asix
 kmod-usb-net-asix-ax88179

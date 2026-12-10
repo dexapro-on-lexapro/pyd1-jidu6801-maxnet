@@ -22,6 +22,8 @@ exit 1
 GUARD
 done
 touch -r /persistent-root/etc/openwrt_release /persistent-root/sbin/{mount_root,sysupgrade,factoryreset}
+test -s /persistent-root/www/index.html
+grep -Fq 'name="pyd1-ui"' /persistent-root/www/index.html
 mksquashfs /persistent-root /out/root.squashfs -noappend -comp xz -b 262144 -processors 2
 
 cd /persistent-root
